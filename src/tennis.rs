@@ -40,8 +40,8 @@ pub struct App {
     ball_vel_y: f32,
     ball_vel_x: f32,
 }
-impl App {
-    pub fn new() -> Self {
+impl Default for App {
+    fn default() -> Self {
         let midy = H as f32 / 2.0;
         let mut app = App {
             score_p1: 0,
@@ -56,13 +56,13 @@ impl App {
         app.reset_ball();
         app
     }
-
+}
+impl App {
     fn reset_ball(&mut self) {
         self.ball = (W as f32/2.0, H as f32/2.0);
     }
 
-    fn draw_paddle<'a>(&self, pos: (u32, u32), 
-         buffer: &mut BitBuffer<'a>) {
+    fn draw_paddle<'a>(&self, pos: (u32, u32), buffer: &mut BitBuffer<'a>) {
         let (x, ystart) = pos;
         let bit = 7 - (x % 8);
         let byte = (x / 8) as usize;
@@ -106,7 +106,7 @@ impl App {
         if y + PADDLE_HEIGHT >= H as f32 {
             y = H as f32 - PADDLE_HEIGHT;
         }
-        y as f32
+        y
     }
     fn input(&mut self, keys: &Keys::<{N_KEYS}>) {
         let mut dy = 0.0;

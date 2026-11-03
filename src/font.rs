@@ -5,7 +5,6 @@ const FONT_CHARS: usize = SMALL_CHARSET.len();  // digits+alpha+block+space+unde
 // 8x8, msb drawn towards the left.
 // The two most-significant bits are not drawn.
 const FONT_SM_HEIGHT: usize = 8;
-const FONT_SM_WIDTH: usize = 8;
 const FONT_SM : [[u8; FONT_SM_HEIGHT]; FONT_CHARS] = [
     [  // 0
         0b0111_1110,
@@ -518,13 +517,12 @@ pub trait Font {
     fn draw_row<'a>(&self, ascii: &[u8], pos: &UpperLeft, disp: &mut BitBuffer<'a>) -> Result<(), String> {
         let charset = self.charset();
         let indices = ascii.iter().map(|m| {
-            let i = charset.into_iter().position(|c| *c == *m).unwrap_or_else(|| {
+            charset.iter().position(|c| *c == *m).unwrap_or_else(|| {
                 panic!("missing char {m} in charset.");
-            });
-            i
+            })
         });
         let (w,_h) = self.dims();
-        indices.enumerate().into_iter().for_each(|(i, v)| {
+        indices.enumerate().for_each(|(i, v)| {
             let (left,top) = (pos.left+i*(w+1), pos.top);
             self.draw(v, &UpperLeft{left, top}, disp);
         });
@@ -546,10 +544,9 @@ impl Font for FontSmall {
             panic!("Invalid char for FontSmall: {c}");
         }
         let symbol = &FONT_SM[c];
-        for y in 0 .. fh {
-            let line = symbol[y];
+        for (y, line) in symbol.iter().enumerate().take(fh) {
             let out_y = pos.top + y;
-            if pos.left + fw < disp.width && pos.left % 8 == 0{
+            if pos.left + fw < disp.width && pos.left.is_multiple_of(8) {
                 // fast path: copy full row
                 disp.data[out_y * out_row_stride + pos.left/8] = symbol[y];
             } else {

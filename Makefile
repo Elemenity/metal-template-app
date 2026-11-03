@@ -3,12 +3,15 @@
 default: sim
 	./target/release/sim
 
+lint:
+	cargo clippy -- -D warnings
+
 # Rebuild sim on any change, useful during development.
 repl:
-	find src/ -name "*.rs" | entr -c make
+	find src/ -name "*.rs" | entr -c make sim
 
 # Any targets to build automatically in CI.
-ci: sim web metal
+ci: sim web metal lint
 
 # build the local simulator
 sim:

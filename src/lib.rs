@@ -18,13 +18,13 @@ pub struct BitBuffer<'a> {
 impl<'a> BitBuffer<'a> {
     pub fn set(&mut self, x: usize, y: usize) {
         let bit = 7 - (x % 8);
-        let byte = (x / 8) as usize;
+        let byte = x / 8;
         let stride = self.width / 8;
         self.data[y*stride + byte] |= 1<<bit;
     }
     pub fn unset(&mut self, x: usize, y: usize) {
         let bit = 7 - (x % 8);
-        let byte = (x / 8) as usize;
+        let byte = x / 8;
         let stride = self.width / 8;
         self.data[y*stride + byte] &= !(1<<bit);
     }

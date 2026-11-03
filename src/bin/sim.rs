@@ -4,9 +4,6 @@ use sdl2::keyboard::Keycode;
 
 use crt::{PANEL_W, PANEL_H};
 
-// App impl
-use crt::app;
-
 // Draw each hardware pixel as SCALE*SCALE pixels.
 const SCALE: usize = 4;
 
@@ -45,7 +42,7 @@ pub fn main() {
             ],
         }
     ).unwrap();
-    let mut app = crt::tennis::App::new();
+    let mut app = crt::tennis::App::default();
 
     sdl.run(&mut app);
 }
