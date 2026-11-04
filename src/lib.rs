@@ -3,9 +3,12 @@ pub mod font;
 
 #[cfg(feature = "sdl")]
 pub mod sdl;
+#[cfg(target_arch = "wasm32")]
+pub mod wasm;
 
 // Switch this with your own app.
 pub mod tennis;
+pub type MainApp = tennis::App;
 
 pub const PANEL_W: usize = 128;
 pub const PANEL_H: usize = 64;

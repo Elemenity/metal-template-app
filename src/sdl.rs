@@ -106,7 +106,7 @@ impl<const NUM_KEYS: usize, const FB_BYTES: usize> SDLApp<NUM_KEYS, FB_BYTES> {
 
     pub fn run<APP: Application<NUM_KEYS, FB_BYTES>>(&mut self, app: &mut APP) {
         let mut keys = Keys::<NUM_KEYS>::new();
-        let mut display = Display::<FB_BYTES>::new();
+        let mut display = Display::<FB_BYTES>::default();
         let creator = self.canvas.texture_creator();
         let mut texture = creator
             .create_texture_streaming(

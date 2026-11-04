@@ -9,7 +9,7 @@ impl<const BYTES: usize> Default for Display<BYTES> {
 }
 
 impl<const BYTES: usize> Display<BYTES> {
-    pub fn new() -> Self {
+    pub const fn new() -> Self {
         Self {
             buffer: [0_u8; BYTES],
         }

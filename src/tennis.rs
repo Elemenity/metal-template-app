@@ -42,6 +42,11 @@ pub struct App {
 }
 impl Default for App {
     fn default() -> Self {
+        App::new()
+    }
+}
+impl App {
+    pub const fn new() -> Self {
         let midy = H as f32 / 2.0;
         let mut app = App {
             score_p1: 0,
@@ -56,9 +61,8 @@ impl Default for App {
         app.reset_ball();
         app
     }
-}
-impl App {
-    fn reset_ball(&mut self) {
+
+    const fn reset_ball(&mut self) {
         self.ball = (W as f32/2.0, H as f32/2.0);
     }
 

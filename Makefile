@@ -19,7 +19,7 @@ sim:
 
 # build for web
 web:
-	echo "wasm not yet supported."
+	wasm-pack build --target web # generates pkg/
 
 # build for metal16 and baremetal
 metal:
