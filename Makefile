@@ -23,7 +23,7 @@ web:
 
 # build for metal16 and baremetal
 metal:
-	echo "metal not supported."
+	cargo build --target thumbv7em-none-eabihf
 
 flash:
 	echo "flash not supported."

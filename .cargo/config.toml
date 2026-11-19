@@ -1,0 +1,8 @@
+
+[target.'cfg(all(target_arch="arm", target_os="none"))']
+runner = [
+    'sh', '-c', 'arm-none-eabi-objcopy -O binary $0 output.bin && st-flash write output.bin 0x08000000'
+]
+rustflags = [
+    "-C", "link-arg=-Tlink.x",
+]
