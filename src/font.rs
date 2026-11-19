@@ -1,9 +1,8 @@
 use crate::BitBuffer;
 
 const SMALL_CHARSET: &[u8] = b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ* _:#<>";
-const FONT_CHARS: usize = SMALL_CHARSET.len();  // digits+alpha+block+space+underscore+colon> only
+const FONT_CHARS: usize = SMALL_CHARSET.len();
 // 8x8, msb drawn towards the left.
-// The two most-significant bits are not drawn.
 const FONT_SM_HEIGHT: usize = 8;
 const FONT_SM : [[u8; FONT_SM_HEIGHT]; FONT_CHARS] = [
     [  // 0
@@ -514,7 +513,7 @@ pub trait Font {
         }
     }
 
-    fn draw_row<'a>(&self, ascii: &[u8], pos: &UpperLeft, disp: &mut BitBuffer<'a>) -> Result<(), String> {
+    fn draw_row<'a>(&self, ascii: &[u8], pos: &UpperLeft, disp: &mut BitBuffer<'a>) {
         let charset = self.charset();
         let indices = ascii.iter().map(|m| {
             charset.iter().position(|c| *c == *m).unwrap_or_else(|| {
@@ -526,8 +525,6 @@ pub trait Font {
             let (left,top) = (pos.left+i*(w+1), pos.top);
             self.draw(v, &UpperLeft{left, top}, disp);
         });
-
-        Ok(())
     }
 
 }
