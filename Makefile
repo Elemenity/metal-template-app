@@ -1,6 +1,6 @@
 .PHONY: default ci web sim metal flash repl
 
-default: sim
+default: simbuild
 	./target/release/sim
 
 lint:
@@ -15,15 +15,17 @@ ci: sim web metal lint
 
 # build the local simulator
 sim:
+	cargo run --release --bin sim --features sdl
+simbuild:
 	cargo build --release --bin sim --features sdl
 
 # build for web
 web:
 	wasm-pack build --target web # generates pkg/
 
-# build for metal16 and baremetal
+# build for metal16 / baremetal
 metal:
-	cargo build --target thumbv7em-none-eabihf
+	cargo build --target thumbv7em-none-eabihf --bin metal
 
 flash:
 	echo "flash not supported."

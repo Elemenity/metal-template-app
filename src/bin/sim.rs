@@ -42,7 +42,7 @@ pub fn main() {
             ],
         }
     ).unwrap();
-    let mut app = crt::tennis::App::default();
+    let mut app = crt::MainApp::default();
 
     sdl.run(&mut app);
 }
