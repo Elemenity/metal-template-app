@@ -1,7 +1,16 @@
-.PHONY: default ci web sim metal flash repl
+.PHONY: default all ci web sim simbuild metal flash repl test
 
+# build and run the local simulator by default
 default: simbuild
 	./target/release/sim
+
+all: ci
+
+# targets to run in CI
+ci: lint test simbuild metal web
+
+test:
+	cargo test
 
 lint:
 	cargo clippy -- -D warnings
@@ -10,8 +19,6 @@ lint:
 repl:
 	find src/ -name "*.rs" | entr -c make simbuild
 
-# Any targets to build automatically in CI.
-ci: simbuild web metal lint
 
 # build the local simulator
 sim:
@@ -34,3 +41,12 @@ output.bin: src/**/*.rs src/*.rs
 dfu:
 	@echo attempting to program output.bin via dfu
 	dfu-util -a 0 --dfuse-address 0x08000000:leave -D output.bin
+
+# install dependencies that need root
+deps_root:
+	apt install libsdl2-dev binutils-arm-none-eabi
+# install deps that run as user
+deps:
+	rustup target add thumbv7em-none-eabihf
+	cargo install wasm-pack
+
