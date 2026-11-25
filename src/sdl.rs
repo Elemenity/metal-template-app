@@ -11,15 +11,15 @@ pub struct Keymap<const NUM: usize> {
     pub keys: [Keycode; NUM],
 }
 
-pub struct SDLApp<const NUM_KEYS: usize, const FB_BYTES: usize> {
+pub struct SDLApp {
     run: bool,
-    keymap: Keymap::<NUM_KEYS>,
+    keymap: Keymap::<{crate::N_KEYS}>,
     event_pump: sdl2::EventPump,
     canvas: sdl2::render::WindowCanvas,
     dims: (u32, u32),
 }
 
-impl<const NUM_KEYS: usize, const FB_BYTES: usize> SDLApp<NUM_KEYS, FB_BYTES> {
+impl SDLApp {
     pub fn new(title: &str, dims: (usize, usize), scale: usize, keymap: Keymap::<NUM_KEYS>) -> Result<Self, String> {
         let dims = (dims.0 as u32, dims.1 as u32);
         let sdl_context = sdl2::init()
@@ -46,7 +46,7 @@ impl<const NUM_KEYS: usize, const FB_BYTES: usize> SDLApp<NUM_KEYS, FB_BYTES> {
         })
     }
 
-    fn update_keys(&mut self, keys: &mut Keys::<NUM_KEYS>) {
+    fn update_keys(&mut self, keys: &mut Keys) {
         for ev in self.event_pump.poll_iter() {
             let (idx, pressed) = match ev {
                 Event::Quit {..} => {
@@ -104,9 +104,9 @@ impl<const NUM_KEYS: usize, const FB_BYTES: usize> SDLApp<NUM_KEYS, FB_BYTES> {
         }
     }
 
-    pub fn run<APP: Application<NUM_KEYS, FB_BYTES>>(&mut self, app: &mut APP) {
-        let mut keys = Keys::<NUM_KEYS>::new();
-        let mut display = Display::<FB_BYTES>::default();
+    pub fn run(&mut self, app: &mut dyn Application) {
+        let mut keys = Keys::new();
+        let mut display = Framebuffer::default();
         let creator = self.canvas.texture_creator();
         let mut texture = creator
             .create_texture_streaming(

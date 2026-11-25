@@ -1,7 +1,7 @@
 // use embedded_hal::i2c::{I2c, Operation};
 // use stm32f4xx_hal::prelude::_embedded_hal_blocking_i2c_Write as Write;
 use embedded_hal::i2c::I2c as Write;
-use crate::app::Display;
+use crate::app::Framebuffer;
 
 // The 128x64 panel uses I2C.
 
@@ -56,7 +56,7 @@ where
       self.cmd(0xAF); // Turn on display
     }
 
-    pub fn draw<const W: usize, const H: usize, const BYTES: usize>(&mut self, display: &Display::<BYTES>) {
+    pub fn draw<const W: usize, const H: usize, const BYTES: usize>(&mut self, display: &Framebuffer) {
         const {
             assert!(BYTES >= W*H/8, "Invalid FB size");
         };

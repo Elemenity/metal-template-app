@@ -1,4 +1,4 @@
-use crate::BitBuffer;
+use crate::app::Framebuffer;
 
 const SMALL_CHARSET: &[u8] = b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ* _:#<>";
 const FONT_CHARS: usize = SMALL_CHARSET.len();
@@ -497,8 +497,8 @@ fn test_digits() {
 pub trait Font {
     fn dims(&self) -> (usize, usize);
     fn charset(&self) -> &[u8];
-    fn draw<'a>(&self, c: usize, pos: &UpperLeft, disp: &mut BitBuffer<'a>);
-    fn draw_num<'a>(&self, num: usize, pos: &UpperLeft, disp: &mut BitBuffer<'a>) {
+    fn draw(&self, c: usize, pos: &UpperLeft, disp: &mut Framebuffer);
+    fn draw_num(&self, num: usize, pos: &UpperLeft, disp: &mut Framebuffer) {
         let digits = num_digits(num);
         let (w,_h) = self.dims();
         let mut num = num;
@@ -513,7 +513,7 @@ pub trait Font {
         }
     }
 
-    fn draw_row<'a>(&self, ascii: &[u8], pos: &UpperLeft, disp: &mut BitBuffer<'a>) {
+    fn draw_row(&self, ascii: &[u8], pos: &UpperLeft, disp: &mut Framebuffer) {
         let charset = self.charset();
         let indices = ascii.iter().map(|m| {
             charset.iter().position(|c| *c == *m).unwrap_or_else(|| {
@@ -533,36 +533,23 @@ pub struct FontSmall{}
 impl Font for FontSmall {
     fn dims(&self) -> (usize, usize) { (8, 8) }
     fn charset(&self) -> &[u8] { SMALL_CHARSET }
-    fn draw<'a>(&self, c: usize, pos: &UpperLeft, disp: &mut BitBuffer<'a>) {
+    fn draw(&self, c: usize, pos: &UpperLeft, disp: &mut Framebuffer) {
         // eprintln!("Draw {c} @ {pos:?}");
         let (fw, fh) = self.dims();
-        let out_row_stride = disp.width / 8;
         if c >= FONT_SM.len() {
             panic!("Invalid char for FontSmall: {c}");
         }
         let symbol = &FONT_SM[c];
         for (y, line) in symbol.iter().enumerate().take(fh) {
             let out_y = pos.top + y;
-            if pos.left + fw < disp.width && pos.left.is_multiple_of(8) {
-                // fast path: copy full row
-                disp.data[out_y * out_row_stride + pos.left/8] = symbol[y];
-            } else {
-                // slow path: copy any bits/pixels that fit, one-by-one
-                assert!(fw <= 8 && fw > 0, "slow path code doesn't support >8 pixel widths yet.");
-
-                let maxshift = fw-1;
-                for x in 0 .. fw {
-                    let out_x = pos.left + x;
-                    let out_byte = out_x / 8;
-                    let out_bit = 7 - (out_x % 8);
-
-                    let in_bit = (1<<(maxshift-x)) & line;
-                    let out_byte = &mut disp.data[out_y * out_row_stride + out_byte];
-                    if in_bit > 0 {
-                        *out_byte |= 1<<out_bit;
-                    } else {
-                        *out_byte &= !(1<<out_bit);
-                    }
+            let maxshift = fw-1;
+            for x in 0 .. fw {
+                let out_x = pos.left + x;
+                let in_bit = (1<<(maxshift-x)) & line;
+                if in_bit > 0 {
+                    disp.set(out_x, out_y);
+                } else {
+                    disp.unset(out_x, out_y);
                 }
             }
         }

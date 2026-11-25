@@ -19,7 +19,7 @@ struct State {
 }
 struct Scratch {
     // Internal framebuffer is bitmapped, per the Application api.
-    internal_framebuffer: crate::app::Display<{W*H/8}>,
+    internal_framebuffer: crate::app::Framebuffer,
     // Wasm framebuffer is rgba32, for efficient rendering to web canvas.
     wasm_framebuffer: [u32; W*H],
 }
@@ -34,7 +34,7 @@ static FFI_STATE: Mutex<State> = Mutex::new(State {
     keys: [false; NUM_KEYS],
 });
 static FFI_SCRATCH: Mutex<Scratch> = Mutex::new(Scratch {
-    internal_framebuffer: crate::app::Display::<{W*H/8}>::new(),
+    internal_framebuffer: crate::app::Framebuffer::new(),
     wasm_framebuffer: [0; W*H],
 });
 
@@ -73,7 +73,7 @@ pub extern "C" fn set_key(idx: usize, value: bool) {
 #[unsafe(no_mangle)]
 pub extern "C" fn update() {
     let mut state = FFI_STATE.lock().unwrap();
-    let keys = crate::app::Keys::<NUM_KEYS> {
+    let keys = crate::app::Keys {
         state: state.keys.clone(),
     };
     let mut scratch = FFI_SCRATCH.lock().unwrap();

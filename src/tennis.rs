@@ -1,13 +1,10 @@
 use crate::app;
 use app::*;
 use app::Application;
-use crate::BitBuffer;
 use crate::font::{Font, UpperLeft};
 
 const W: usize = crate::PANEL_W;
 const H: usize = crate::PANEL_H;
-const N_KEYS: usize = 16;
-const FB_BYTES: usize = W*H/8;
 
 // simple ping-pong / tennis game
 const PADDLE_HEIGHT: f32 = 10.0;
@@ -66,19 +63,15 @@ impl App {
         self.ball = (W as f32/2.0, H as f32/2.0);
     }
 
-    fn draw_paddle<'a>(&self, pos: (u32, u32), buffer: &mut BitBuffer<'a>) {
+    fn draw_paddle(&self, pos: (u32, u32), buffer: &mut Framebuffer) {
         let (x, ystart) = pos;
-        let bit = 7 - (x % 8);
-        let byte = (x / 8) as usize;
-
-        let stride = buffer.width / 8;
         for y in 0 .. PADDLE_HEIGHT as usize {
             let y = ystart as usize + y;
-            buffer.data[y*stride + byte] |= 1<<bit;
+            buffer.set(x as usize, y);
         }
     }
-    fn draw<'a>(&self, buffer: &mut BitBuffer<'a>) {
-        self.cls(buffer);
+    fn draw(&self, buffer: &mut Framebuffer) {
+        buffer.clear();
         let font = crate::font::FontSmall{};
         // Note: Only single-digit scores render
         font.draw(self.score_p1 as usize % 10,
@@ -92,16 +85,6 @@ impl App {
         buffer.set(self.ball.0 as usize, self.ball.1 as usize);
     }
 
-    fn cls<'a>(&self, buffer: &mut BitBuffer<'a>) {
-        // clear screen
-        let bytes = buffer.width / 8;
-        for y in 0 .. buffer.height {
-            for x in 0 .. bytes {
-                buffer.data[y*bytes + x] = 0;
-            }
-        }
-    }
-
     fn update_paddle(start: f32, dy: f32) -> f32 {
         let mut y = start + dy;
         if y < 0.0 {
@@ -112,7 +95,7 @@ impl App {
         }
         y
     }
-    fn input(&mut self, keys: &Keys::<{N_KEYS}>) {
+    fn input(&mut self, keys: &Keys) {
         let mut dy = 0.0;
         if keys.state[KEY_P1_UP] {
             dy = 0.0 - PADDLE_SPEED;
@@ -175,15 +158,10 @@ impl App {
     }
 }
 
-impl Application<{N_KEYS}, {FB_BYTES}> for App {
-    fn update(&mut self, keys: &Keys::<{N_KEYS}>, display: &mut Display::<{FB_BYTES}>) {
+impl Application for App {
+    fn update(&mut self, keys: &Keys, display: &mut Framebuffer) {
         self.input(keys);
         self.tick();
-        let mut buf = BitBuffer {
-            width: W,
-            height: H,
-            data: &mut display.buffer,
-        };
-        self.draw(&mut buf);
+        self.draw(display);
     }
 }

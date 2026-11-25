@@ -34,8 +34,8 @@ fn main() -> ! {
     let gpioc = dev_p.GPIOC.split(&mut rcc);
 
     let mut app = crt::MainApp::new();
-    let mut display = crt::app::Display::<{crt::FB_BYTES}>::new();
-    let mut keys = crt::app::Keys::<{crt::N_KEYS}>::new();
+    let mut display = crt::app::Framebuffer::new();
+    let mut keys = crt::app::Keys::new();
 
     let mut led_pin = gpioc.pc13.into_push_pull_output();
 
