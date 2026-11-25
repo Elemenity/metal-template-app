@@ -29,8 +29,8 @@ impl Scratch {
     }
 }
 
-static FFI_STATE: Mutex<State> = Mutex::new(State { 
-    app: MainApp::new(), 
+static FFI_STATE: Mutex<State> = Mutex::new(State {
+    app: MainApp::new(),
     keys: [false; NUM_KEYS],
 });
 static FFI_SCRATCH: Mutex<Scratch> = Mutex::new(Scratch {

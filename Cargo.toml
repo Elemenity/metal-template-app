@@ -7,7 +7,13 @@ edition = "2024"
 crate-type = ["rlib", "cdylib"]
 
 [dependencies]
-sdl2 = { version = "0.38", optional = true}
+# sim dependencies
+sdl2 = { version = "0.38", optional = true }
+# baremetal dependencies 
+embedded-hal = { version = "1.0.0", optional = true} 
+cortex-m = { version = "0.7.9", optional = true }
+cortex-m-rt = { version = "0.7.7", optional = true }
+stm32f4xx-hal = { version = "0.23.0", optional = true, features = ["stm32f411"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "0.2"
@@ -17,5 +23,10 @@ console_error_panic_hook = "0.1"
 name = "sim"
 required-features = ["sdl"]
 
+[[bin]]
+name = "metal"
+required-features = ["stm32"]
+
 [features]
 sdl = ["dep:sdl2"]
+stm32 = ["dep:embedded-hal", "dep:cortex-m", "dep:cortex-m-rt", "dep:stm32f4xx-hal"]

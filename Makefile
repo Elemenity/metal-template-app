@@ -24,8 +24,13 @@ web:
 	wasm-pack build --target web # generates pkg/
 
 # build for metal16 / baremetal
-metal:
-	cargo build --target thumbv7em-none-eabihf --bin metal
+metal: output.bin
 
-flash:
-	echo "flash not supported."
+BINARY=target/thumbv7em-none-eabihf/release/metal
+output.bin: src/**/*.rs src/*.rs
+	cargo build --release --target thumbv7em-none-eabihf --bin metal --features stm32
+	arm-none-eabi-objcopy -O binary $(BINARY) output.bin
+
+dfu:
+	@echo attempting to program output.bin via dfu
+	dfu-util -a 0 --dfuse-address 0x08000000:leave -D output.bin
