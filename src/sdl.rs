@@ -122,7 +122,8 @@ impl SDLApp {
             self.update_keys(&mut keys);
             app.update(&keys, &mut display);
 
-            self.bpp_to_rgba32(&display.buffer, &mut rgba32);
+            assert!(Framebuffer::is_rowmajor());
+            self.bpp_to_rgba32(display.buffer(), &mut rgba32);
             texture.update(/*rect*/None, Self::u32_as_u8(&rgba32), self.dims.0 as usize * 4)
                 .unwrap();
             self.canvas.copy(&texture, /*src*/None, /*dst*/None)

@@ -25,7 +25,8 @@ struct Scratch {
 }
 impl Scratch {
     pub fn update_fb(&mut self) {
-        bpp_to_rgba32(&self.internal_framebuffer.buffer, &mut self.wasm_framebuffer, COLOR_ACTIVE, COLOR_INACTIVE);
+        assert!(crate::app::Framebuffer::is_rowmajor());
+        bpp_to_rgba32(&self.internal_framebuffer.buffer(), &mut self.wasm_framebuffer, COLOR_ACTIVE, COLOR_INACTIVE);
     }
 }
 

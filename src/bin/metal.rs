@@ -72,6 +72,6 @@ fn main() -> ! {
         keys.state[crt::keys::KEY_FORWARD] = pa3.is_high();
 
         app.update(&keys, &mut display);
-        panel.draw::<{crt::PANEL_W}, {crt::PANEL_H}, {crt::FB_BYTES}>(&display);
+        panel.draw(&display);
     }
 }
