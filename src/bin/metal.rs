@@ -53,7 +53,7 @@ fn main() -> ! {
     let mut i2c = i2c::I2c::new(
         dev_p.I2C1,
         (i2c_scl, i2c_sda),
-        i2c::Mode::Standard{frequency: 200.kHz()},
+        i2c::Mode::Standard{frequency: 800.kHz()},
         &mut rcc,
     );
     let mut panel = crt::hw::panel::Panel::new(&mut i2c);
