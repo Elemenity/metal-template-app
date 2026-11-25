@@ -8,10 +8,10 @@ lint:
 
 # Rebuild sim on any change, useful during development.
 repl:
-	find src/ -name "*.rs" | entr -c make sim
+	find src/ -name "*.rs" | entr -c make simbuild
 
 # Any targets to build automatically in CI.
-ci: sim web metal lint
+ci: simbuild web metal lint
 
 # build the local simulator
 sim:
