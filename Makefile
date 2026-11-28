@@ -29,6 +29,12 @@ simbuild:
 # build for web
 web:
 	wasm-pack build --target web # generates pkg/
+# serve web assets, so they can be used from the web player.
+serve: web
+	@echo "Starting web server with wasm assets."
+	@echo "Load your web build at https://metal-hw.com/emulator/"
+	@echo "Entrypoint (paste this into the web emu): http://127.0.0.1:8000/$(shell ls pkg/ | grep '.js$$')"
+	cd pkg && python3 ../serve_cors.py
 
 # build for metal16 / baremetal
 metal: output.bin
