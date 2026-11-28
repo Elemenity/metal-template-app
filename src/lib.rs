@@ -12,8 +12,8 @@ pub mod wasm;
 pub mod hw;
 
 // Switch this with your own app.
-pub mod tennis;
-pub type MainApp = tennis::App;
+pub mod keypad_test;
+pub type MainApp = keypad_test::App;
 
 pub const N_KEYS: usize = 16;
 pub const PANEL_W: usize = 128;

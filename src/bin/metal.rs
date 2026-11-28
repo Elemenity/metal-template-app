@@ -71,12 +71,6 @@ fn main() -> ! {
     );
     let mut panel = crt::hw::panel::Panel::new(&mut i2c);
 
-
-    let pa0 = gpioa.pa0.internal_pull_down(true);
-    let pa1 = gpioa.pa1.internal_pull_down(true);
-    let pa2 = gpioa.pa2.internal_pull_down(true);
-    let pa3 = gpioa.pa3.internal_pull_down(true);
-
     led_pin.set_high();
     loop {
         io_scanner.read(&mut delay, &mut keys.state);
