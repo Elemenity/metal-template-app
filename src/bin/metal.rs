@@ -23,7 +23,7 @@ const SERIAL_BAUD: u32 = 9600;
 #[entry]
 fn main() -> ! {
     let dev_p = pac::Peripherals::take().unwrap();
-    let _core_p = cortex_m::Peripherals::take().unwrap();
+    let core_p = cortex_m::Peripherals::take().unwrap();
     let mut rcc = dev_p.RCC.freeze(
         Config::hse(25.MHz()) // high speed external
             .sysclk(100.MHz())
@@ -38,6 +38,19 @@ fn main() -> ! {
     let mut keys = crt::app::Keys::new();
 
     let mut led_pin = gpioc.pc13.into_push_pull_output();
+
+    // Keypad manager:
+    let mut btns_outlo = gpioa.pa15.into_input();
+    let mut btns_outhi = gpiob.pb3.into_input();
+    let mut btns_clk = gpiob.pb8.into_push_pull_output();
+    let mut btns_shiftnload = gpiob.pb9.into_push_pull_output();
+    let mut delay = core_p.SYST.delay(&rcc.clocks);
+    let mut io_scanner = crt::hw::keypad::Scanner::new(
+        btns_clk,
+        btns_shiftnload,
+        btns_outlo,
+        btns_outhi,
+    );
 
     // Note: tx/rx UART are not connected to USB,
     // need a separate serial connector.
@@ -66,10 +79,7 @@ fn main() -> ! {
 
     led_pin.set_high();
     loop {
-        keys.state[crt::keys::KEY_LEFT] = pa0.is_high();
-        keys.state[crt::keys::KEY_DOWN] = pa1.is_high();
-        keys.state[crt::keys::KEY_RIGHT] = pa2.is_high();
-        keys.state[crt::keys::KEY_FORWARD] = pa3.is_high();
+        io_scanner.read(&mut delay, &mut keys.state);
 
         app.update(&keys, &mut display);
         panel.draw(&display);
